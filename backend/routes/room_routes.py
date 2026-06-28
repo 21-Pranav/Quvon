@@ -35,6 +35,11 @@ def create_secure_room():
         "createdBy"
     )
 
+    # NEW
+    room_name = data.get(
+        "roomName"
+    )
+
     encrypted_keys = data.get(
         "encryptedKeys"
     )
@@ -47,6 +52,10 @@ def create_secure_room():
 
         "roomId":
         room_id,
+
+        # NEW
+        "roomName":
+        room_name,
 
         "createdBy":
         created_by,
@@ -75,7 +84,11 @@ def create_secure_room():
         "Secure room created successfully",
 
         "roomId":
-        room_id
+        room_id,
+
+        # NEW
+        "roomName":
+        room_name
 
     }, 201
 
@@ -171,16 +184,19 @@ def fetch_user_rooms(username):
 
         formatted_rooms.append({
 
-            "_id":
-            str(room["_id"]),
+    "_id":
+    str(room["_id"]),
 
-            "roomId":
-            room["roomId"],
+    "roomId":
+    room["roomId"],
 
-            "createdBy":
-            room["createdBy"]
+    "roomName":
+    room.get("roomName", "Unnamed Room"),
 
-        })
+    "createdBy":
+    room["createdBy"]
+
+})
 
     return {
 

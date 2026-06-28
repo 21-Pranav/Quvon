@@ -14,6 +14,7 @@ function RoomPortal() {
   const user = JSON.parse(localStorage.getItem("user"));
 
   const [roomId, setRoomId] = useState("");
+  const [roomName, setRoomName] = useState("");
   const [loading, setLoading] = useState(false);
   const [waitingApproval, setWaitingApproval] = useState(false);
 
@@ -40,6 +41,10 @@ function RoomPortal() {
 
   // CREATE SECURE ROOM
   const createRoom = async () => {
+    if (!roomName.trim()) {
+  alert("Please enter a room name.");
+  return;
+}
     try {
       setLoading(true);
 
@@ -59,9 +64,10 @@ function RoomPortal() {
       };
 
       const response = await API.post("/rooms/create", {
-        createdBy: user.username,
-        encryptedKeys,
-      });
+  createdBy: user.username,
+  roomName,
+  encryptedKeys,
+});
 
       navigate(`/chat/${response.data.roomId}`);
     } catch (error) {
@@ -119,6 +125,27 @@ function RoomPortal() {
                 Generate an encrypted collaboration room with persistent secure communication using ML-KEM post-quantum encryption.
               </p>
             </div>
+            <div className="portal-card__input-group">
+
+  <label
+    className="portal-card__input-label"
+  >
+    Room Name
+  </label>
+
+  <input
+    type="text"
+    className="portal-input"
+    placeholder="e.g. Quantum Research Group"
+    value={roomName}
+    onChange={(e) =>
+      setRoomName(e.target.value)
+    }
+    autoComplete="off"
+    spellCheck="false"
+  />
+
+</div>
 
             <div className="portal-card__bottom">
               <div className="portal-card__meta">

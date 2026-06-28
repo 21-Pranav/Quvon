@@ -52,7 +52,8 @@ function ChatRoom() {
 
   const [roomAESKey, setRoomAESKey] =
     useState(null);
-
+const [roomName, setRoomName] = useState("");
+const [roomOwner, setRoomOwner] = useState("");
   const [joinRequests, setJoinRequests] =
     useState([]);
 
@@ -103,6 +104,8 @@ function ChatRoom() {
 
         const roomData =
           roomResponse.data.room;
+          setRoomName(roomData.roomName);
+setRoomOwner(roomData.createdBy);
 
         setIsRoomOwner(
 
@@ -1214,10 +1217,12 @@ function ChatRoom() {
             </span>
 
             <h1 className="chatroom__title">
+  {roomName}
+</h1>
 
-              Secure Collaboration Room
-
-            </h1>
+<p className="chatroom__owner">
+  Created by {roomOwner}
+</p>
 
           </div>
 
