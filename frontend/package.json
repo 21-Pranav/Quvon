@@ -1,32 +1,24 @@
 {
-  "name": "frontend",
+  "name": "quvon-frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "rolldown tests/e2e.test.js --platform node --format esm --file /tmp/quvon-e2e.mjs && node /tmp/quvon-e2e.mjs"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.5.0",
-    "@tailwindcss/vite": "^4.3.0",
+    "@scure/bip39": "^2.5.0",
     "axios": "^1.16.1",
-    "bip39": "^3.1.0",
-    "buffer": "^6.0.3",
-    "crypto-js": "^4.2.0",
-    "framer-motion": "^12.38.0",
-    "mlkem": "^2.7.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-icons": "^5.6.0",
     "react-router-dom": "^7.15.0",
-    "rollup": "^4.60.4",
-    "socket.io-client": "^4.8.3",
-    "tailwindcss": "^4.3.0",
-    "vite-plugin-top-level-await": "^1.6.0",
-    "vite-plugin-wasm": "^3.6.0"
+    "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -38,5 +30,8 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
     "vite": "^8.0.12"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

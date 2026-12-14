@@ -1,98 +1,81 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../services/api";
-import {
-  generateRoomAESKey,
-  encryptWithAES,
-  encapsulateSharedSecret,
-} from "../services/cryptoService";
-
+import API, { errorMessage } from "../services/api";
+import { connectSocket } from "../services/socket";
+import { useAuth } from "../context/AuthContext";
+import { generateRoomKey, wrapRoomKey } from "../lib/crypto";
+import { rememberRoomKey } from "../lib/keyring";
 import "../styles/RoomPortal.css";
+
+const ID_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+const newId8 = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => ID_CHARS[b % ID_CHARS.length]).join("");
 
 function RoomPortal() {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem("user"));
-
+  const { user } = useAuth();
   const [roomId, setRoomId] = useState("");
   const [roomName, setRoomName] = useState("");
   const [loading, setLoading] = useState(false);
   const [waitingApproval, setWaitingApproval] = useState(false);
+  const [error, setError] = useState("");
 
-  // WAIT FOR APPROVAL
+  // Approval arrives over the socket; no polling
   useEffect(() => {
-    if (!waitingApproval) return;
-
-    const interval = setInterval(async () => {
-      try {
-        const response = await API.get(`/rooms/join/${roomId}`);
-        const room = response.data.room;
-
-        if (room.encryptedKeys?.[user.username]) {
-          clearInterval(interval);
-          navigate(`/chat/${roomId}`);
-        }
-      } catch (error) {
-        console.log(error);
+    if (!waitingApproval) return undefined;
+    let socket;
+    const onDecided = (event) => {
+      if (event.roomId !== roomId.trim()) return;
+      if (event.status === "approved") navigate(`/chat/${event.roomId}`);
+      else {
+        setWaitingApproval(false);
+        setError("The room owner declined your request.");
       }
-    }, 3000);
+    };
+    connectSocket().then((s) => {
+      socket = s;
+      s.on("join_request_decided", onDecided);
+    });
+    return () => socket?.off("join_request_decided", onDecided);
+  }, [waitingApproval, roomId, navigate]);
 
-    return () => clearInterval(interval);
-  }, [waitingApproval, roomId, navigate, user.username]);
-
-  // CREATE SECURE ROOM
   const createRoom = async () => {
     if (!roomName.trim()) {
-  alert("Please enter a room name.");
-  return;
-}
+      setError("Please enter a room name.");
+      return;
+    }
+    setError("");
+    setLoading(true);
     try {
-      setLoading(true);
-
-      const roomAESKey = await generateRoomAESKey();
-      const roomKeyBase64 = btoa(String.fromCharCode(...roomAESKey));
-      localStorage.setItem("activeRoomAESKey", JSON.stringify(roomKeyBase64));
-
-      const { kemCiphertext, sharedSecret } = await encapsulateSharedSecret(user.publicKey);
-      const encryptedResult = await encryptWithAES(roomKeyBase64, sharedSecret);
-
-      const encryptedKeys = {
-        [user.username]: {
-          kemCiphertext,
-          encryptedRoomKey: encryptedResult.ciphertext,
-          iv: encryptedResult.iv,
-        },
-      };
-
-      const response = await API.post("/rooms/create", {
-  createdBy: user.username,
-  roomName,
-  encryptedKeys,
-});
-
-      navigate(`/chat/${response.data.roomId}`);
-    } catch (error) {
-      console.log(error);
-      alert("Failed to create secure room");
+      const roomKey = generateRoomKey();
+      // The browser picks the room id so the owner's key envelope is bound to it
+      const newId = `QS-${newId8()}`;
+      const envelope = await wrapRoomKey(roomKey, user.publicKey, newId, user.username, 1);
+      await API.post("/rooms", { roomId: newId, roomName: roomName.trim(), envelope });
+      await rememberRoomKey(user, newId, 1, roomKey);
+      navigate(`/chat/${newId}`);
+    } catch (err) {
+      setError(errorMessage(err, "Failed to create secure room"));
     } finally {
       setLoading(false);
     }
   };
 
-  // JOIN ROOM
   const joinRoom = async () => {
-    if (!roomId.trim()) return;
-
+    const id = roomId.trim();
+    if (!id) return;
+    setError("");
+    setLoading(true);
     try {
-      setLoading(true);
-      await API.get(`/rooms/join/${roomId}`);
-      await API.post("/join-requests/create", {
-        roomId,
-        username: user.username,
-      });
+      const { data: preview } = await API.get(`/rooms/${id}/preview`);
+      if (preview.isMember) {
+        navigate(`/chat/${id}`);
+        return;
+      }
+      if (!preview.hasPendingRequest) await API.post(`/rooms/${id}/join-requests`);
       setWaitingApproval(true);
-    } catch (error) {
-      console.log(error);
-      alert("Failed to send join request");
+    } catch (err) {
+      setError(errorMessage(err, "Failed to send join request"));
     } finally {
       setLoading(false);
     }
@@ -112,6 +95,7 @@ function RoomPortal() {
           <h1 className="portal__header-title">Select an Action</h1>
         </div>
 
+        {error && <p className="form-error" role="alert">{error}</p>}
         <div className="portal__cards">
 
           {/* ── CREATE ROOM ── */}
@@ -201,7 +185,7 @@ function RoomPortal() {
                 <input
                   id="roomId"
                   type="text"
-                  placeholder="e.g. 7f3a-c9b2-..."
+                  placeholder="e.g. QS-a1B2c3D4"
                   value={roomId}
                   onChange={(e) => setRoomId(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && joinRoom()}
@@ -236,7 +220,7 @@ function RoomPortal() {
                 <div className="portal-card__notice">
                   <span className="portal-card__notice-tag">// ACCESS PENDING</span>
                   <p className="portal-card__notice-text">
-                    Join request sent. Polling for creator approval every 3 seconds.
+                    Join request sent. You'll be taken to the room as soon as the owner approves.
                   </p>
                 </div>
               )}

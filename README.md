@@ -24,313 +24,72 @@ Quvon ensures:
 
 ---
 
-# Features
+# What's in this version
 
-## Post-Quantum Secure Messaging
+- **Accounts:** email verification by link, login with 15-minute access tokens and rotating refresh tokens, forgot / reset / change password, account lockout after 10 failed logins, account deletion.
+- **Access control:** every API route and socket event checks the signed-in user and their room membership on the server.
+- **Keys:** a 12-word recovery phrase creates the ML-KEM-1024 and ML-DSA-87 key pairs on any device. The phrase is never stored. Private keys are kept encrypted in the browser (IndexedDB, non-extractable wrapping key).
+- **Rooms:** join requests with owner approval, key fingerprints to compare, member removal with automatic room-key rotation, leave and delete room.
+- **Messages and files:** AES-256-GCM, ML-DSA-87 signatures bound to room, sender, key version and time; file signatures cover the encrypted bytes and are checked before download.
+- **Real time:** Socket.IO events for messages, files, join requests and membership changes. No polling.
+- **Operations:** paginated APIs, MongoDB indexes, rate limits, JSON logs, `/health` and `/ready`, Docker image, CI, unit and end-to-end tests.
 
-- Real-time encrypted messaging
-- Quantum-resistant key exchange
-- ML-DSA signed messages
-- Signature verification for integrity protection
+# Run locally
 
----
-
-## Secure File Sharing
-
-- Encrypted file uploads
-- Encrypted file names
-- Digital signature verification for files
-- MongoDB GridFS encrypted storage
-
----
-
-## Quantum-Safe Authentication
-
-- BIP39 recovery phrase generation
-- Deterministic PQC key regeneration
-- Secure local private key storage
-
----
-
-## Secure Collaboration Rooms
-
-- AES encrypted room communication
-- Secure room-key sharing using ML-KEM
-- Join request approval system
-- Real-time secure collaboration
-
----
-
-# Technologies Used
-
-## Frontend
-
-- React.js
-- Vite
-- Socket.IO Client
-- AES-GCM Web Crypto API
-
----
-
-## Backend
-
-- Flask
-- Flask-SocketIO
-- JWT Authentication
-- bcrypt
-
----
-
-## Database
-
-- MongoDB
-- GridFS
-
----
-
-## Post-Quantum Cryptography
-
-### ML-KEM 1024 (Kyber)
-
-Used for:
-
-- Secure room key exchange
-- Quantum-safe encapsulation/decapsulation
-
-Library:
-- mlkem
-
----
-
-### ML-DSA 87 (Dilithium)
-
-Used for:
-
-- Message signing
-- File metadata signing
-- Signature verification
-
-Library:
-- @noble/post-quantum
-
----
-
-# System Architecture
-
-## User Registration Flow
-
-1. User registers account
-2. Recovery phrase generated using BIP39
-3. ML-KEM keypair generated
-4. ML-DSA keypair generated
-5. Public keys stored in database
-6. Private keys stored locally
-
----
-
-## Secure Room Flow
-
-1. Room creator generates AES room key
-2. Joining user sends request
-3. Owner fetches user's ML-KEM public key
-4. Room AES key encrypted using ML-KEM shared secret
-5. Encrypted room key stored securely
-6. User decapsulates and decrypts room key
-
----
-
-## Secure Messaging Flow
-
-1. Message encrypted using AES-GCM
-2. Ciphertext signed using ML-DSA
-3. Signature stored with message
-4. Receiver verifies signature
-5. Receiver decrypts message
-
----
-
-## Secure File Sharing Flow
-
-1. File encrypted using AES-GCM
-2. File name encrypted
-3. File metadata signed using ML-DSA
-4. Encrypted file stored in GridFS
-5. Receiver verifies signature
-6. Receiver decrypts file
-
----
-
-# Security Properties
-
-Quvon provides:
-
-- Quantum-resistant encryption
-- End-to-end encrypted messaging
-- Forward secrecy
-- Digital authenticity
-- Integrity verification
-- Secure key exchange
-- Persistent encrypted storage
-
----
-
-# Project Structure
-
-```txt
-Quvon/
-│
-├── backend/
-│   ├── routes/
-│   ├── socket/
-│   ├── models/
-│   ├── database/
-│   ├── app.py
-│   └── requirements.txt
-│
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── vite.config.js
-│
-└── README.md
-```
-
----
-
-# Installation Guide
-
-# Prerequisites
-
-Install:
-
-- Node.js
-- Python 3.10+
-- MongoDB
-- Git
-
----
-
-# Backend Setup
-
-## Step 1 — Open Backend Folder
+**Requirements:** Python 3.12+, Node 20+, and MongoDB (local, Docker, or a free Atlas cluster).
 
 ```bash
+# 1. Database (skip if you use Atlas)
+docker run -d --name quvon-mongo -p 27017:27017 mongo:7
+
+# 2. Backend
 cd backend
-```
-
----
-
-## Step 2 — Create Virtual Environment
-
-```bash
 python -m venv venv
-```
+venv\Scripts\activate            # Windows   (macOS/Linux: source venv/bin/activate)
+pip install -r requirements-dev.txt
+copy .env.example .env           # macOS/Linux: cp .env.example .env
+python app.py                    # http://localhost:5000
 
----
-
-## Step 3 — Activate Virtual Environment
-
-### Windows
-
-```bash
-venv\Scripts\activate
-```
-
----
-
-## Step 4 — Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Step 5 — Create `.env`
-
-Create:
-
-```txt
-backend/.env
-```
-
-Add:
-
-```env
-MONGO_URI=your_mongodb_connection
-JWT_SECRET=your_secret_key
-```
-
----
-
-## Step 6 — Run Backend
-
-```bash
-python app.py
-```
-
-Backend runs on:
-
-```txt
-http://localhost:5000
-```
-
----
-
-# Frontend Setup
-
-## Step 1 — Open Frontend Folder
-
-```bash
+# 3. Frontend (new terminal)
 cd frontend
-```
-
----
-
-## Step 2 — Install Dependencies
-
-```bash
 npm install
+copy .env.example .env.development.local
+npm run dev                      # http://localhost:5173
 ```
 
----
+With `EMAIL_PROVIDER=console`, verification and reset links are printed in the backend terminal.
 
-## Step 3 — Run Frontend
+Or start the API and database together: `docker compose up --build`.
+
+# Tests
 
 ```bash
-npm run dev
+cd backend && python -m pytest -q                  # API, auth, rooms, sockets, files
+python backend/tests/e2e_server.py &                # API with an in-memory database
+cd frontend && npm run test:e2e                     # real browser crypto against the real API
 ```
 
-Frontend runs on:
+# Deploy for free
 
-```txt
-http://localhost:5173
+See **[DEPLOYMENT.md](DEPLOYMENT.md)**: Vercel (frontend) + Render (API) + MongoDB Atlas (database) + Brevo or Resend (email).
+
+# Project structure
+
 ```
-
-
-
-
-## Push to GitHub
-
-```bash
-git branch -M main
-git remote add origin YOUR_REPO_URL
-git push -u origin main
+backend/
+  quvon/            app factory, config, security, validation, sockets
+    routes/         auth, rooms + join requests, messages, files, users, health
+    services/       email, access checks, room helpers
+  tests/            pytest suite + end-to-end server
+  Dockerfile, gunicorn.conf.py, wsgi.py, app.py (local dev)
+frontend/
+  src/lib/          crypto, key vault, keyring, public-key pinning, signature worker
+  src/services/     API client with token refresh, session, socket
+  src/pages/        Login, Register, account pages, Dashboard, RoomPortal, ChatRoom
+  tests/e2e.test.js end-to-end crypto test
+render.yaml         Render blueprint for the API
+.github/workflows/  CI
 ```
-
-
-
-# Future Improvements
-
-- Hybrid classical + PQC encryption
-- Video conferencing
-- Secure group calls
-- Zero-knowledge authentication
-- Hardware security module support
-- Multi-device synchronization
-
----
 
 # Author
 

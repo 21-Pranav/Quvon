@@ -1,16 +1,12 @@
 import { Link } from "react-router-dom";
+import { session } from "../../services/session";
 
 import "../../styles/NavBar.css";
 
 function Navbar() {
 
-  const token =
-    localStorage.getItem("token");
-
-  const user =
-    JSON.parse(
-      localStorage.getItem("user")
-    );
+  const user = session.getUser();
+  const token = session.isLoggedIn();
 
   return (
 

@@ -1,165 +1,107 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-
-import API from "../services/api";
-
-import {
-  generateKyberKeyPair,
-  storePrivateKey,
-  getPrivateKey,
-} from "../services/pqcService";
-
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import API, { errorCode, errorMessage } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import "../styles/Login.css";
 
 function Login() {
   const navigate = useNavigate();
-
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-
+  const [params] = useSearchParams();
+  const { login } = useAuth();
+  const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState(
+    params.get("signedOut") ? "You were signed out because your password changed." : ""
+  );
+  const [unverified, setUnverified] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleLogin = async () => {
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError("");
+    setNotice("");
+    setUnverified(false);
+    setLoading(true);
     try {
-      setLoading(true);
-
-      // LOGIN API
-      const response = await API.post(
-        "/auth/login",
-        formData
-      );
-
-      const user = response.data.user;
-
-      // CHECK PRIVATE KEY
-      let privateKey = getPrivateKey();
-
-      // PRIVATE KEY LOST
-      if (!privateKey) {
-        const recoveryPhrase = prompt(
-          "Browser secure data missing.\n\nEnter your recovery phrase to restore your quantum identity."
-        );
-
-        if (!recoveryPhrase) {
-          alert("Recovery phrase required");
-          return;
-        }
-
-        // REGENERATE SAME KEYS
-        const regeneratedKeys =
-          await generateKyberKeyPair(
-            recoveryPhrase
-          );
-
-        // VERIFY PUBLIC KEY
-        if (
-          regeneratedKeys.publicKey !==
-          user.publicKey
-        ) {
-          alert("Invalid recovery phrase");
-          return;
-        }
-
-        // RESTORE PRIVATE KEY
-        storePrivateKey(
-          regeneratedKeys.privateKey
-        );
-
-        console.log(
-          "PRIVATE KEY RESTORED"
-        );
-      }
-
-      // SAVE SESSION
-      localStorage.setItem(
-        "token",
-        response.data.token
-      );
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(user)
-      );
-
-      alert(response.data.message);
-
-      navigate("/dashboard");
-    } catch (error) {
-      console.log(error);
-
-      alert(
-        error.response?.data?.error
-      );
+      await login(form.email.trim(), form.password);
+      const next = params.get("next");
+      navigate(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard", { replace: true });
+    } catch (err) {
+      if (errorCode(err) === "email_not_verified") setUnverified(true);
+      setError(errorMessage(err, "Login failed"));
     } finally {
       setLoading(false);
     }
   };
 
+  const resend = async () => {
+    try {
+      const { data } = await API.post("/auth/resend-verification", { email: form.email.trim() });
+      setNotice(data.message);
+      setError("");
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+
   return (
     <div className="login-container">
-
       <Link to="/" className="back-home btn btn-primary btn-md">
         ← Back to Landing
       </Link>
 
       <div className="login-card">
+        <h1 className="login-title">LOGIN</h1>
+        <p className="login-subtitle">Access your secure quantum-resistant workspace.</p>
 
-        <h1 className="login-title">
-          LOGIN
-        </h1>
-
-        <p className="login-subtitle">
-          Access your secure quantum-resistant workspace.
-        </p>
-
-        <div className="login-form">
-
+        <form className="login-form" onSubmit={handleLogin} noValidate>
           <input
             type="email"
             placeholder="Email Address"
             name="email"
+            value={form.email}
             onChange={handleChange}
             className="login-input"
+            autoComplete="email"
+            required
           />
-
           <input
             type="password"
             placeholder="Password"
             name="password"
+            value={form.password}
             onChange={handleChange}
             className="login-input"
+            autoComplete="current-password"
+            required
           />
 
-          <button
-            onClick={handleLogin}
-            className="btn btn-primary btn-lg"
-          >
-            {loading
-              ? "Authenticating..."
-              : "Secure Login"}
+          {error && <p className="form-error" role="alert">{error}</p>}
+          {notice && <p className="form-notice" role="status">{notice}</p>}
+          {unverified && (
+            <button type="button" className="btn btn-secondary btn-md" onClick={resend}>
+              Resend verification email
+            </button>
+          )}
+
+          <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
+            {loading ? "Authenticating..." : "Secure Login"}
           </button>
 
           <p className="login-footer">
+            <Link to="/forgot-password" className="register-link">
+              Forgot password?
+            </Link>
+          </p>
+          <p className="login-footer">
             Don’t have an account?
-
-            <Link
-              to="/register"
-              className="register-link"
-            >
+            <Link to="/register" className="register-link">
               Register
             </Link>
           </p>
-
-        </div>
+        </form>
       </div>
     </div>
   );

@@ -1,150 +1,71 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../services/api";
-
+import API, { errorMessage } from "../services/api";
+import { connectSocket } from "../services/socket";
+import { useAuth } from "../context/AuthContext";
 import RoomCard from "../components/dashboard/RoomCard";
 import PendingCard from "../components/dashboard/PendingCard";
 import SectionPanel from "../components/dashboard/SectionPanel";
-
+import AccountPanel from "../components/dashboard/AccountPanel";
 import "../styles/dashboard.css";
 
 function Dashboard() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [rooms, setRooms] = useState([]);
+  const [pendingRequests, setPendingRequests] = useState([]);
+  const [incoming, setIncoming] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const navigate =
-    useNavigate();
+  const load = useCallback(async () => {
+    try {
+      const [roomRes, mineRes, inRes] = await Promise.all([
+        API.get("/rooms"),
+        API.get("/join-requests/mine"),
+        API.get("/join-requests/incoming"),
+      ]);
+      setRooms(roomRes.data.rooms);
+      setPendingRequests(mineRes.data.requests);
+      setIncoming(inRes.data.requests);
+      setError("");
+    } catch (err) {
+      setError(errorMessage(err, "Couldn't load your workspace"));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const user =
-    JSON.parse(
-      localStorage.getItem("user")
-    );
-
-  const [rooms, setRooms] =
-    useState([]);
-
-  const [pendingRequests, setPendingRequests] =
-    useState([]);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  // LOAD DASHBOARD DATA
   useEffect(() => {
+    // load() only sets state after its requests finish
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load]);
 
-    const loadDashboard =
-      async () => {
-
-        try {
-
-          const roomResponse =
-            await API.get(
-
-              `/rooms/user/${user.username}`
-
-            );
-
-          setRooms(
-            roomResponse.data.rooms
-          );
-
-          const requestResponse =
-            await API.get(
-
-              `/join-requests/user/${user.username}`
-
-            );
-
-          setPendingRequests(
-
-            requestResponse.data.requests
-
-          );
-
-        } catch (error) {
-
-          console.log(error);
-
-        } finally {
-
-          setLoading(false);
-
-        }
-
-      };
-
-    loadDashboard();
-
-  }, [user.username]);
-
-  // FILTER ROOMS
-  const createdRooms =
-    rooms.filter(
-
-      (room) =>
-
-        room.createdBy ===
-        user.username
-
-    );
-
-  const joinedRooms =
-    rooms.filter(
-
-      (room) =>
-
-        room.createdBy !==
-        user.username
-
-    );
-
-  // LOGOUT HANDLER
-  const handleLogout =
-    (permanent = false) => {
-
-      // REMOVE SESSION
-      localStorage.removeItem(
-        "token"
-      );
-
-      localStorage.removeItem(
-        "user"
-      );
-
-      // REMOVE ROOM CACHE
-      Object.keys(localStorage)
-        .forEach((key) => {
-
-          if (
-
-            key.startsWith(
-              "roomKey_"
-            )
-
-          ) {
-
-            localStorage.removeItem(
-              key
-            );
-
-          }
-
-        });
-
-      // PERMANENT LOGOUT
-      if (permanent) {
-
-        localStorage.removeItem(
-          "kyberPrivateKey"
-        );
-
-        localStorage.removeItem(
-          "recoveryPhrase"
-        );
-
-      }
-
-      window.location.href = "/";
-
+  // Live updates instead of polling
+  useEffect(() => {
+    let socket;
+    const refresh = () => load();
+    connectSocket().then((s) => {
+      socket = s;
+      s.on("join_request_created", refresh);
+      s.on("join_request_decided", refresh);
+      s.on("member_removed", refresh);
+    });
+    return () => {
+      socket?.off("join_request_created", refresh);
+      socket?.off("join_request_decided", refresh);
+      socket?.off("member_removed", refresh);
     };
+  }, [load]);
+
+  const createdRooms = rooms.filter((room) => room.owner === user.username);
+  const joinedRooms = rooms.filter((room) => room.owner !== user.username);
+
+  const handleLogout = async (forgetThisDevice = false) => {
+    await logout({ forgetThisDevice });
+    navigate("/", { replace: true });
+  };
 
   // LOADING
   if (loading) {
@@ -194,7 +115,7 @@ function Dashboard() {
 
             <span className="dashboard__tag">
 
-              // QUANTUMSHIELD SECURE WORKSPACE
+              // QUVON SECURE WORKSPACE
 
             </span>
 
@@ -268,7 +189,7 @@ Continue?`
               }}
             >
 
-              Permanent Logout
+              Log out & forget device
 
             </button>
 
@@ -335,8 +256,28 @@ Continue?`
 
       </div>
 
+      {error && <p className="form-error" role="alert">{error}</p>}
+
       {/* PANELS */}
       <div className="dashboard__body">
+        {incoming.length > 0 && (
+          <SectionPanel
+            label="// INCOMING"
+            title="Requests to join your rooms"
+            count={incoming.length}
+            accent="warning"
+            empty=""
+          >
+            {incoming.map((req) => (
+              <PendingCard
+                key={req.id}
+                request={req}
+                incoming
+                onOpen={() => navigate(`/chat/${req.roomId}`)}
+              />
+            ))}
+          </SectionPanel>
+        )}
 
         <SectionPanel
           label="// OWNED"
@@ -351,7 +292,7 @@ Continue?`
             createdRooms.map((room) => (
 
               <RoomCard
-                key={room._id}
+                key={room.roomId}
                 room={room}
                 isOwner={true}
                 onOpen={() =>
@@ -382,7 +323,7 @@ Continue?`
             joinedRooms.map((room) => (
 
               <RoomCard
-                key={room._id}
+                key={room.roomId}
                 room={room}
                 isOwner={false}
                 onOpen={() =>
@@ -413,7 +354,7 @@ Continue?`
             pendingRequests.map((req) => (
 
               <PendingCard
-                key={req._id}
+                key={req.id}
                 request={req}
               />
 
@@ -422,6 +363,8 @@ Continue?`
           }
 
         </SectionPanel>
+
+        <AccountPanel onSignedOut={() => navigate("/", { replace: true })} />
 
       </div>
 

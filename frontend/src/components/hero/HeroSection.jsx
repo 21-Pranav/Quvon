@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import TerminalPanel from "./TerminalPanel";
-import SectionDivider from "../common/SectionDivider";
 import "../../styles/HeroSection.css";
 
 function HeroSection() {

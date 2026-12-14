@@ -1,0 +1,28 @@
+# Local stack: MongoDB + the API in its production image.
+#   docker compose up --build
+# Then run the frontend with `npm run dev` in ./frontend.
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    build: ./backend
+    depends_on:
+      - mongo
+    ports:
+      - "5000:5000"
+    environment:
+      APP_ENV: development
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: quvon
+      JWT_SECRET: local-development-secret-change-me-0123456789
+      FRONTEND_URL: http://localhost:5173
+      EMAIL_PROVIDER: console
+      TRUST_PROXY_HOPS: "0"
+
+volumes:
+  mongo-data:

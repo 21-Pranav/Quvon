@@ -1,3 +1,4 @@
+import { session } from "../../services/session";
 import { Link } from "react-router-dom";
 import SectionDivider from "../common/SectionDivider";
 import "../../styles/cta.css";
@@ -30,17 +31,13 @@ function CTASection() {
 
   <Link
     to={
-      localStorage.getItem("token")
+      session.isLoggedIn()
         ? "/dashboard"
         : "/register"
     }
     className="btn btn-primary btn-full btn-lg"
   >
-    {
-      localStorage.getItem("token")
-        ? "Initialize Shield →"
-        : "Initialize Shield →"
-    }
+    Initialize Shield →
   </Link>
 
 </div>
