@@ -1,28 +1,58 @@
-# Local stack: MongoDB + the API in its production image.
-#   docker compose up --build
-# Then run the frontend with `npm run dev` in ./frontend.
+# The whole of Quvon on your own computer:
+#   docker compose up --build        then open http://localhost:8080
+#
+# Three containers on one private network:
+#   web   - nginx with the React app; forwards /api and /socket.io to "api"
+#   api   - the Flask + Socket.IO backend (Gunicorn + gevent)
+#   mongo - MongoDB, with its data kept in the "mongo-data" volume
+
+name: quvon
+
 services:
   mongo:
     image: mongo:7
-    ports:
-      - "27017:27017"
+    restart: unless-stopped
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Not published to your PC on purpose: only "api" can reach it.
+    # To inspect it with MongoDB Compass, uncomment the next two lines.
+    # ports:
+    #   - "27017:27017"
 
   api:
     build: ./backend
+    restart: unless-stopped
     depends_on:
-      - mongo
-    ports:
-      - "5000:5000"
+      mongo:
+        condition: service_healthy
+    env_file:
+      - path: ./backend/.env.docker
+        required: false
     environment:
       APP_ENV: development
       MONGO_URI: mongodb://mongo:27017
       MONGO_DB: quvon
-      JWT_SECRET: local-development-secret-change-me-0123456789
-      FRONTEND_URL: http://localhost:5173
-      EMAIL_PROVIDER: console
-      TRUST_PROXY_HOPS: "0"
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-change-me-0123456789abcdef}
+      FRONTEND_URL: http://localhost:8080
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      TRUST_PROXY_HOPS: "1"
+    # Not published either: the browser reaches it through "web".
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ""
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
 
 volumes:
   mongo-data:

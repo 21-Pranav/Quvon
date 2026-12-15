@@ -22,3 +22,9 @@ dist/
 # OS files
 .DS_Store
 Thumbs.db
+# Local Docker secrets
+backend/.env.docker
+
+# Local secrets
+.env.*
+!.env.example

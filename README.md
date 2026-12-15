@@ -59,7 +59,7 @@ npm run dev                      # http://localhost:5173
 
 With `EMAIL_PROVIDER=console`, verification and reset links are printed in the backend terminal.
 
-Or start the API and database together: `docker compose up --build`.
+Or run everything (website, API, database) in Docker: `docker compose up --build`, then open http://localhost:8080.
 
 # Tests
 

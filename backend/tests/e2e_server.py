@@ -24,9 +24,9 @@ class E2EConfig(Config):
     BCRYPT_ROUNDS = 4
     RATELIMIT_ENABLED = False
     REQUIRE_EMAIL_VERIFICATION = False
-    CORS_ORIGINS = ["http://localhost:5173"]
+    CORS_ORIGINS = ["http://localhost:5173", "http://localhost:8080"]
+    TRUST_PROXY_HOPS = 1
     SOCKETIO_ASYNC_MODE = "threading"
-    TRUST_PROXY_HOPS = 0
 
 
 app = create_app(E2EConfig, mongo_client=mongomock.MongoClient())
