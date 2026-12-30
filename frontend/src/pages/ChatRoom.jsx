@@ -28,6 +28,26 @@ function ChatRoom() {
   const username = user.username;
 
   const [status, setStatus] = useState("loading"); // loading | ready | not_member | pending | error
+  const [copied, setCopied] = useState(false);
+
+  const copyRoomId = async () => {
+    try {
+      await navigator.clipboard.writeText(roomId);
+    } catch {
+      // Fallback for browsers that block the clipboard API (e.g. plain HTTP on a local network)
+      const field = document.createElement("textarea");
+      field.value = roomId;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
   const [statusText, setStatusText] = useState("");
   const [room, setRoom] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -616,9 +636,19 @@ function ChatRoom() {
                 <span className="chat-panel__tag">// QUANTUM ENCRYPTED CHANNEL</span>
                 <h2 className="chat-panel__title">Live Secure Messaging</h2>
               </div>
-              <div className="chat-panel__status">
-                <span className="chat-panel__status-dot" />
-                SECURE
+              <div className="chat-panel__actions">
+                <button
+                  type="button"
+                  className="chat-panel__copy"
+                  onClick={copyRoomId}
+                  title="Copy room ID"
+                >
+                  {copied ? "COPIED ✓" : "COPY ROOM ID"}
+                </button>
+                <div className="chat-panel__status">
+                  <span className="chat-panel__status-dot" />
+                  SECURE
+                </div>
               </div>
             </div>
 
