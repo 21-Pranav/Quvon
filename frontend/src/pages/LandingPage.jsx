@@ -4,6 +4,7 @@ import HeroSection from "../components/hero/HeroSection";
 import FeaturesSection from "../components/features/FeaturesSection";
 import StatsSection from "../components/stats/StatsSection";
 import CTASection from "../components/cta/CTASection";
+import DeploySection from "../components/deploy/DeploySection";
 import Footer from "../components/layout/Footer";
 import BackgroundGrid from "../components/common/BackgroundGrid";
 
@@ -29,6 +30,8 @@ function LandingPage() {
       <StatsSection />
 
       <CTASection />
+
+      <DeploySection />
 
       <Footer />
 

@@ -4,6 +4,7 @@ import { AuthProvider } from "./context/AuthContext";
 import RequireAuth from "./components/auth/RequireAuth";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import LandingPage from "./pages/LandingPage";
+import Docs from "./pages/Docs";
 import { darkTheme } from "./styles/themes/dark";
 
 // Pages that need the crypto libraries load on demand, so the landing page stays small
@@ -56,6 +57,7 @@ function App() {
           <Suspense fallback={<Loading />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
+              <Route path="/docs" element={<Docs />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/check-email" element={<CheckEmail />} />

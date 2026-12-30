@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "../../styles/footer.css"
 
 function Footer() {
@@ -10,9 +11,9 @@ function Footer() {
             </div>
 
             <div className="footer-links">
-                <a href="https://github.com/21-Pranav/Quvon#readme" target="_blank" rel="noopener noreferrer" className="footer-link">
+                <Link to="/docs" className="footer-link">
                     Docs
-                </a>
+                </Link>
 
                 <a href="#security" className="footer-link">
                     Security

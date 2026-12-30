@@ -1,0 +1,106 @@
+.docs {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: var(--space-10) var(--space-6);
+    color: var(--color-text);
+}
+
+.docs-header {
+    margin-bottom: var(--space-8);
+}
+
+.docs-tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.12em;
+    color: var(--color-primary);
+}
+
+.docs-title {
+    margin: var(--space-3) 0 var(--space-4);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.15;
+}
+
+.docs-lede {
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    max-width: 62ch;
+}
+
+.docs-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-5) 0;
+    margin-bottom: var(--space-8);
+    border-top: var(--border-thin) solid var(--color-border-muted);
+    border-bottom: var(--border-thin) solid var(--color-border-muted);
+}
+
+.docs-toc__link {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-thin) solid var(--color-border-muted);
+}
+
+.docs-toc__link:hover,
+.docs-toc__link:focus-visible {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    outline: none;
+}
+
+.docs-section {
+    margin-bottom: var(--space-10);
+    scroll-margin-top: var(--space-10);
+}
+
+.docs-section__title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-3);
+}
+
+.docs-section__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-primary);
+}
+
+.docs-section__intro {
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin-bottom: var(--space-4);
+}
+
+.docs-steps {
+    padding-left: var(--space-6);
+    display: grid;
+    gap: var(--space-3);
+    line-height: 1.6;
+}
+
+.docs-note {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-left: 2px solid var(--color-primary);
+    background: var(--color-bg-alt);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+}
+
+.docs-cta {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    padding-top: var(--space-6);
+    border-top: var(--border-thin) solid var(--color-border-muted);
+}
