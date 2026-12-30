@@ -5,6 +5,7 @@ import FeaturesSection from "../components/features/FeaturesSection";
 import StatsSection from "../components/stats/StatsSection";
 import CTASection from "../components/cta/CTASection";
 import DeploySection from "../components/deploy/DeploySection";
+import ContactSection from "../components/contact/ContactSection";
 import Footer from "../components/layout/Footer";
 import BackgroundGrid from "../components/common/BackgroundGrid";
 
@@ -32,6 +33,8 @@ function LandingPage() {
       <CTASection />
 
       <DeploySection />
+
+      <ContactSection />
 
       <Footer />
 

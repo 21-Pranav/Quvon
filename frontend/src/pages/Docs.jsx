@@ -29,39 +29,13 @@ const sections = [
     ],
   },
   {
-    id: "docker",
-    title: "Running Quvon on your own computer",
-    intro: "Run the full app (web, API, and database) with Docker Desktop.",
-    steps: [
-      "Install Docker Desktop and start it.",
-      "Open a terminal in the Quvon project folder.",
-      "Run docker compose up --build. The first build takes a few minutes.",
-      "Open http://localhost:8080 in your browser.",
-      "Stop the app with docker compose down. Your data is kept in the mongo-data volume and is available after a restart.",
-    ],
-    note: "Before using Quvon for anything beyond testing, set your own JWT_SECRET (at least 32 characters). The default development secret is not safe for real use.",
-  },
-  {
-    id: "local-network",
-    title: "Deploying on your local network",
-    intro: "Quvon can serve users on a private network, such as an office or a home network. Encryption requires HTTPS, because browsers only enable the required features on HTTPS or localhost.",
-    steps: [
-      "Give the server a fixed local address, for example 192.168.1.20.",
-      "Create a certificate for that address and the hostname your users will type, and configure the web server to use it.",
-      "Set FRONTEND_URL to the HTTPS address, for example https://quvon.local.",
-      "Allow the HTTPS port (usually 443) through the host computer's firewall.",
-      "Install the certificate's root authority on each client device, or accept the browser warning once.",
-    ],
-    note: "The default Docker setup serves plain HTTP on port 8080. Use it for a single computer. HTTPS for other devices on the network needs the steps above.",
-  },
-  {
     id: "troubleshooting",
     title: "Troubleshooting",
     intro: "The problems users report most often.",
     steps: [
       "The first load after a quiet period is slow. The hosted service sleeps when idle, and the first request can take about 50 seconds.",
       "The page shows an old design. Press Ctrl+Shift+R to reload without the cache.",
-      "Registration fails. Open the browser console (F12) to see the error, and check that the site address matches the server's FRONTEND_URL setting.",
+      "Registration fails. Open the browser console (F12) to see the error, and try again. If it keeps failing, contact the Quvon team.",
       "The verification link has expired. Links expire after 24 hours. Request a new verification email.",
       "Older messages do not appear on a new device. Restore your keys with your 12-word recovery phrase. Without the phrase, the keys cannot be restored.",
     ],
@@ -78,8 +52,8 @@ function Docs() {
           <span className="docs-tag">// DOCUMENTATION</span>
           <h1 className="docs-title">Quvon Guide</h1>
           <p className="docs-lede">
-            Step-by-step instructions for creating an account, using rooms, running Quvon yourself,
-            and deploying it on a local network.
+            Step-by-step instructions for creating an account, joining rooms, and keeping your
+            conversations secure.
           </p>
         </header>
 

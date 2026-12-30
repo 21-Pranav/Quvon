@@ -1,0 +1,29 @@
+.contact-section {
+    padding: var(--space-10) var(--space-6);
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.contact-block {
+    margin-top: var(--space-6);
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+}
+
+.contact-heading {
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.contact-desc {
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    max-width: 60ch;
+}
+
+.contact-address {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
