@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { session } from "../../services/session";
 import TerminalPanel from "./TerminalPanel";
 import "../../styles/HeroSection.css";
 
@@ -45,19 +46,30 @@ function HeroSection() {
                     </div>
 
                     <div className="btn-row">
-                        <Link
-                            to="/register"
-                            className="btn btn-primary btn-lg"
-                        >
-                            Get Started →
-                        </Link>
+                        {session.isLoggedIn() ? (
+                            <Link
+                                to="/dashboard"
+                                className="btn btn-primary btn-lg"
+                            >
+                                Open Dashboard →
+                            </Link>
+                        ) : (
+                            <>
+                                <Link
+                                    to="/register"
+                                    className="btn btn-primary btn-lg"
+                                >
+                                    Get Started →
+                                </Link>
 
-                        <Link
-                            to="/login"
-                            className="btn btn-secondary btn-lg"
-                        >
-                            Login
-                        </Link>
+                                <Link
+                                    to="/login"
+                                    className="btn btn-secondary btn-lg"
+                                >
+                                    Login
+                                </Link>
+                            </>
+                        )}
                     </div>
                     
                 </div>
