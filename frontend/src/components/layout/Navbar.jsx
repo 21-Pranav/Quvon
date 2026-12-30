@@ -40,6 +40,12 @@ function Navbar() {
 
         </a>
 
+        <Link to="/docs" className="nav-link">
+
+          Guide
+
+        </Link>
+
         {
 
           token ? (

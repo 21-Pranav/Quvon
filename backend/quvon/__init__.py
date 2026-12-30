@@ -91,7 +91,7 @@ def create_app(config=Config, mongo_client=None):
         engineio_logger=False,
     )
 
-    from .routes import auth, files, health, messages, rooms, users
+    from .routes import auth, contact, files, health, messages, rooms, users
     from .sockets import register_socket_events
 
     app.register_blueprint(health.bp)
@@ -101,6 +101,7 @@ def create_app(config=Config, mongo_client=None):
     app.register_blueprint(rooms.requests_bp, url_prefix="/api/v1/join-requests")
     app.register_blueprint(messages.bp, url_prefix="/api/v1/messages")
     app.register_blueprint(files.bp, url_prefix="/api/v1/files")
+    app.register_blueprint(contact.bp, url_prefix="/api/v1/contact")
     register_socket_events()
     register_error_handlers(app)
 

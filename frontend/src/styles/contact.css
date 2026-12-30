@@ -27,3 +27,52 @@
     font-size: var(--text-sm);
     color: var(--color-text-muted);
 }
+
+.contact-form {
+    display: grid;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: 560px;
+}
+
+.contact-field {
+    display: grid;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.contact-field input,
+.contact-field textarea {
+    font-family: inherit;
+    font-size: var(--text-base);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--color-text);
+    background: var(--color-bg-alt);
+    border: var(--border-thin) solid var(--color-border-muted);
+    padding: var(--space-3);
+}
+
+.contact-field input:focus-visible,
+.contact-field textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.contact-status {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    white-space: pre-line;
+}
+
+.contact-status--sent {
+    color: var(--color-success);
+}
+
+.contact-status--error {
+    color: var(--color-danger, #e5484d);
+}

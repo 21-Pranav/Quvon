@@ -55,6 +55,8 @@ class Config:
     EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "console")  # console | resend | brevo | smtp
     EMAIL_API_KEY = os.getenv("EMAIL_API_KEY", "")
     MAIL_FROM = os.getenv("MAIL_FROM", "Quvon <no-reply@example.com>")
+    # Inbox that receives messages from the website contact form
+    CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")
     SMTP_HOST = os.getenv("SMTP_HOST", "")
     SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
     SMTP_USER = os.getenv("SMTP_USER", "")

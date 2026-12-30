@@ -1,39 +1,82 @@
+import { useState } from "react";
 import SectionDivider from "../common/SectionDivider";
+import API, { errorMessage } from "../../services/api";
 import "../../styles/contact.css";
 
-// Set VITE_CONTACT_EMAIL in the hosting environment to the Quvon mailbox.
-const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "";
+const empty = { name: "", email: "", message: "" };
 
 function ContactSection() {
-    if (!contactEmail) return null;
+  const [form, setForm] = useState(empty);
+  const [status, setStatus] = useState({ state: "idle", text: "" });
 
-    const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent("Quvon enquiry")}`;
+  const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
-    return (
-        <section className="contact-section" id="contact">
-            <SectionDivider
-                label="CONTACT"
-                number="06"
+  const submit = async (e) => {
+    e.preventDefault();
+    setStatus({ state: "sending", text: "" });
+    try {
+      await API.post("/contact", {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        message: form.message.trim(),
+      });
+      setForm(empty);
+      setStatus({ state: "sent", text: "Thank you. Your message has been sent to the Quvon team." });
+    } catch (err) {
+      setStatus({ state: "error", text: errorMessage(err, "Your message could not be sent. Please try again.") });
+    }
+  };
+
+  return (
+    <section className="contact-section" id="contact">
+      <SectionDivider label="CONTACT" number="06" />
+
+      <div className="contact-block">
+        <h2 className="contact-heading">
+          Contact <span className="accent">us.</span>
+        </h2>
+
+        <p className="contact-desc">
+          For deployment on your own network, licensing, or support, send us a message.
+          It goes directly to the Quvon team.
+        </p>
+
+        <form className="contact-form" onSubmit={submit} noValidate>
+          <label className="contact-field">
+            <span>Name</span>
+            <input value={form.name} onChange={update("name")} maxLength={100} required />
+          </label>
+
+          <label className="contact-field">
+            <span>Email</span>
+            <input type="email" value={form.email} onChange={update("email")} maxLength={254} required />
+          </label>
+
+          <label className="contact-field">
+            <span>Message</span>
+            <textarea
+              value={form.message}
+              onChange={update("message")}
+              rows={5}
+              minLength={10}
+              maxLength={3000}
+              required
             />
+          </label>
 
-            <div className="contact-block">
-                <h2 className="contact-heading">
-                    Contact <span className="accent">us.</span>
-                </h2>
+          <button type="submit" className="btn btn-primary btn-lg" disabled={status.state === "sending"}>
+            {status.state === "sending" ? "Sending…" : "Send message →"}
+          </button>
 
-                <p className="contact-desc">
-                    For deployment on your own network, licensing, or support, write to the Quvon team.
-                    Your message is sent straight to our inbox.
-                </p>
-
-                <a href={mailto} className="btn btn-primary btn-lg">
-                    Email the Quvon team →
-                </a>
-
-                <p className="contact-address">{contactEmail}</p>
-            </div>
-        </section>
-    );
+          {status.text && (
+            <p className={`contact-status contact-status--${status.state}`} role="status">
+              {status.text}
+            </p>
+          )}
+        </form>
+      </div>
+    </section>
+  );
 }
 
 export default ContactSection;
