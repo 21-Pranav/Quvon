@@ -11,6 +11,8 @@
     "test:e2e": "rolldown tests/e2e.test.js --platform node --format esm --file /tmp/quvon-e2e.mjs && node /tmp/quvon-e2e.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "@noble/post-quantum": "^0.5.0",
     "@scure/bip39": "^2.5.0",
     "axios": "^1.16.1",
@@ -21,6 +23,7 @@
     "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

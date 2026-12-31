@@ -1,0 +1,8 @@
+{
+  "appId": "com.quvon.app",
+  "appName": "Quvon",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

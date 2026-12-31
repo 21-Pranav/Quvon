@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Quvon</string>
+    <string name="title_activity_main">Quvon</string>
+    <string name="package_name">com.quvon.app</string>
+    <string name="custom_url_scheme">com.quvon.app</string>
+</resources>
